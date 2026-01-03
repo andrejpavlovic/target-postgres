@@ -454,6 +454,10 @@ class PostgresConnector(SQLConnector):
 
         return BIGINT()
 
+    def _handle_timestamp_type(self, jsonschema: dict) -> TIMESTAMP:
+        """Handle timestamp type."""
+        return TIMESTAMP(timezone=True)
+
     @cached_property
     def jsonschema_to_sql(self) -> JSONSchemaToSQL:
         """Return a JSONSchemaToSQL instance with custom type handling."""
@@ -465,7 +469,7 @@ class PostgresConnector(SQLConnector):
         to_sql.register_type_handler("integer", self._handle_integer_type)
         to_sql.register_type_handler("object", JSONB)
         to_sql.register_type_handler("array", self._handle_array_type)
-        to_sql.register_format_handler("date-time", TIMESTAMP)
+        to_sql.register_format_handler("date-time", self._handle_timestamp_type)
         to_sql.register_format_handler("uuid", UUID)
         to_sql.register_format_handler("email", TEXT)
         to_sql.register_format_handler("uri", TEXT)
